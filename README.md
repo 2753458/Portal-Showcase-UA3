@@ -46,7 +46,22 @@ Tables principales :
 - Projects
 - Evaluations
 
-## 6. Installation et exécution
+## 6. Évaluation des projets, notes et rétroactions
+
+Les professeurs peuvent attribuer ou modifier une note et une rétroaction pour un projet. Les notes peuvent ensuite être consultées par projet ou par portfolio.
+
+| Méthode | Route | Fonction |
+| --- | --- | --- |
+| `POST` | `/api/projects/{projectId}/evaluation` | Attribue une première note et une rétroaction à un projet. |
+| `PUT` | `/api/projects/{projectId}/evaluation` | Ajoute ou met à jour la note et la rétroaction d'un projet. |
+| `GET` | `/api/projects/{projectId}/evaluation` | Consulte la note et la rétroaction d'un projet. |
+| `GET` | `/api/portfolios/{portfolioId}/evaluations` | Consulte les notes et rétroactions des projets d'un portfolio. |
+
+La note doit être comprise entre 0 et 100, et la rétroaction ne peut pas dépasser 2 000 caractères. Un projet ne peut avoir qu'une seule évaluation.
+
+**Accès :** le projet n'a pas encore de système de connexion opérationnel. Les routes d'évaluation ne vérifient donc pas encore que la personne est professeure ou l'étudiant concerné.
+
+## 7. Installation et exécution
 
 ### Prérequis
 
@@ -70,13 +85,13 @@ dotnet run
 
 6. Ouvrir l'adresse locale affichée dans le terminal.
 
-## 7. Équipe du projet
+## 8. Équipe du projet
 
 - Aziza Benhaddad
 - Flora Ait Mebarek
 - Lila Abadja
 
-## 8. Collaboration
+## 9. Collaboration
 
 Le projet est réalisé dans le cadre de l'évaluation UA3 – Git et GitHub.
 
