@@ -25,6 +25,73 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+// Recherche publique limitée aux portfolios que les étudiants ont publiés.
+app.MapGet("/api/portfolios", async (
+    string? search,
+    int? page,
+    int? pageSize,
+    ApplicationDbContext db,
+    CancellationToken cancellationToken) =>
+{
+    var size = Math.Clamp(pageSize ?? 20, 1, 100);
+    var currentPage = Math.Clamp(page ?? 1, 1, int.MaxValue / size);
+
+    var query = db.Portfolios
+        .AsNoTracking()
+        .Where(portfolio => portfolio.IsPublished);
+
+    if (!string.IsNullOrWhiteSpace(search))
+    {
+        var term = search.Trim();
+        query = query.Where(portfolio =>
+            portfolio.Title.Contains(term) ||
+            portfolio.Description.Contains(term) ||
+            (portfolio.Student != null &&
+                (portfolio.Student.FirstName.Contains(term) || portfolio.Student.LastName.Contains(term))) ||
+            portfolio.Projects.Any(project =>
+                project.Title.Contains(term) || project.Description.Contains(term)));
+    }
+
+    var totalCount = await query.CountAsync(cancellationToken);
+    var portfolios = await query
+        .OrderBy(portfolio => portfolio.Title)
+        .ThenBy(portfolio => portfolio.Id)
+        .Skip((currentPage - 1) * size)
+        .Take(size)
+        .Select(portfolio => new
+        {
+            portfolio.Id,
+            portfolio.Title,
+            portfolio.Description,
+            StudentName = portfolio.Student == null
+                ? string.Empty
+                : portfolio.Student.FirstName + " " + portfolio.Student.LastName,
+            Projects = portfolio.Projects
+                .OrderBy(project => project.Title)
+                .Select(project => new
+                {
+                    project.Id,
+                    project.Title,
+                    project.Description,
+                    project.GitHubUrl,
+                    project.ScreenshotPath
+                })
+                .ToList()
+        })
+        .ToListAsync(cancellationToken);
+
+    return Results.Ok(new
+    {
+        items = portfolios,
+        page = currentPage,
+        pageSize = size,
+        totalCount,
+        totalPages = (int)Math.Ceiling(totalCount / (double)size)
+    });
+})
+.WithName("SearchPublishedPortfolios")
+.WithSummary("Recherche les portfolios publiés par titre, description, étudiant ou projet.");
+
 // Une seule évaluation est autorisée par projet (contrainte unique dans le modèle EF).
 app.MapPost("/api/projects/{projectId:int}/evaluation", async (
     int projectId,
