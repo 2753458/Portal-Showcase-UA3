@@ -1,0 +1,81 @@
+@{
+    ViewData["Title"] = "Créer un compte";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow p-4">
+
+                <h2 class="text-center mb-4">Créer un compte</h2>
+
+                <p class="text-center text-muted">
+                    Rejoignez Portal Showcase pour publier vos projets.
+                </p>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                <form asp-controller="Account"
+                      asp-action="Register"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Prénom</label>
+                        <input type="text" name="firstName"
+                               class="form-control"
+                               placeholder="Votre prénom" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Nom</label>
+                        <input type="text" name="lastName"
+                               class="form-control"
+                               placeholder="Votre nom" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Adresse courriel</label>
+                        <input type="email" name="email"
+                               class="form-control"
+                               placeholder="exemple@email.com" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password" name="password"
+                               class="form-control"
+                               placeholder="Minimum 8 caractères"
+                               minlength="8" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Confirmer le mot de passe</label>
+                        <input type="password" name="confirmPassword"
+                               class="form-control"
+                               placeholder="Confirmez votre mot de passe"
+                               required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Créer mon compte
+                    </button>
+                </form>
+
+                <div class="text-center mt-3">
+                    Vous avez déjà un compte ?
+                    <a asp-controller="Account" asp-action="Login">
+                        Se connecter
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

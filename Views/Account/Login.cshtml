@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow p-4">
+
+                <h2 class="text-center mb-4">Connexion</h2>
+
+                <p class="text-center text-muted">
+                    Connectez-vous à votre espace Portal Showcase.
+                </p>
+
+                @if (ViewBag.Error != null)
+                {
+                    <div class="alert alert-danger">
+                        @ViewBag.Error
+                    </div>
+                }
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success">
+                        @TempData["Success"]
+                    </div>
+                }
+
+                <form asp-controller="Account"
+                      asp-action="Login"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="mb-3">
+                        <label class="form-label">Adresse courriel</label>
+                        <input type="email"
+                               name="email"
+                               class="form-control"
+                               placeholder="exemple@email.com"
+                               required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mot de passe</label>
+                        <input type="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Votre mot de passe"
+                               required />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        Se connecter
+                    </button>
+
+                </form>
+
+                <div class="text-center mt-3">
+                    Vous n'avez pas de compte ?
+                    <a asp-controller="Account" asp-action="Register">
+                        Créer un compte
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
